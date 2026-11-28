@@ -19,7 +19,8 @@ A React and TypeScript student/admin portal backed by an Express API and Postgre
 2. Create a PostgreSQL database named `hostel_system`, then copy the environment template:
 
    ```powershell
-   Copy-Item .env.example .env
+  
+
    ```
 
 3. Edit `.env` and set `DATABASE_URL`, a unique `JWT_SECRET` of at least 32 characters, and administrator email/password. The administrator password must be at least 12 characters. To load the Figma sample student and records, also set `DEMO_STUDENT_PASSWORD` (at least 12 characters).
