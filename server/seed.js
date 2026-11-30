@@ -57,6 +57,9 @@ async function seedDemoData(pool) {
   if (Boolean(process.env.ADMIN_EMAIL) !== Boolean(process.env.ADMIN_PASSWORD)) {
     throw new Error('Set both ADMIN_EMAIL and ADMIN_PASSWORD to seed the hostel administrator.');
   }
+  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length < 12) {
+    throw new Error('ADMIN_PASSWORD must contain at least 12 characters.');
+  }
   if (process.env.ADMIN_EMAIL) {
     await ensureUser(pool, {
       name: 'Hostel Administrator',
@@ -69,6 +72,9 @@ async function seedDemoData(pool) {
   if (!process.env.DEMO_STUDENT_PASSWORD) return;
   if (!process.env.DEMO_STUDENT_EMAIL) {
     throw new Error('Set DEMO_STUDENT_EMAIL when configuring DEMO_STUDENT_PASSWORD.');
+  }
+  if (process.env.DEMO_STUDENT_PASSWORD.length < 12) {
+    throw new Error('DEMO_STUDENT_PASSWORD must contain at least 12 characters.');
   }
 
   const client = await pool.connect();
