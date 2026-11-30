@@ -25,6 +25,7 @@ A React and TypeScript student/admin portal backed by an Express API and Postgre
 3. Edit `.env` and set `DATABASE_URL`, a unique `JWT_SECRET` of at least 32 characters, and administrator email/password. The administrator password must be at least 12 characters. To load the Figma sample student and records, also set `DEMO_STUDENT_PASSWORD` (at least 12 characters).
 
    The sample account is Ama Serwaa Mensah (`DEMO_STUDENT_EMAIL`, default `ama.mensah@example.com`) in Block B, Room B-204, Bed 2. Its GH₵4,800 fee includes GH₵3,200 in sample instalments and a GH₵1,600 balance. Passwords are never provided in source code; choose them in `.env`.
+   If that email already belongs to a non-student account, the optional sample records are skipped without changing the existing account.
 
 4. Start the frontend and API:
 

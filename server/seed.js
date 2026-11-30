@@ -80,6 +80,16 @@ async function seedDemoData(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const existingStudent = await client.query(
+      'SELECT id, role FROM users WHERE email = $1',
+      [process.env.DEMO_STUDENT_EMAIL.trim().toLowerCase()],
+    );
+    if (existingStudent.rowCount && existingStudent.rows[0].role !== 'student') {
+      console.warn('Demo sample data was skipped because DEMO_STUDENT_EMAIL belongs to an existing non-student account.');
+      await client.query('COMMIT');
+      return;
+    }
+
     const marker = await client.query(
       `INSERT INTO seed_markers (name) VALUES ('figma-sample-student-v1')
        ON CONFLICT (name) DO NOTHING RETURNING name`,
