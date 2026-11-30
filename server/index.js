@@ -21,7 +21,18 @@ async function start() {
   }
 
   const app = express();
-  app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const allowedOrigin = process.env.CLIENT_ORIGIN;
+      const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      const isRender = /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin);
+      if (isLocal || isRender || (allowedOrigin && origin === allowedOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin is not allowed.'));
+    },
+  }));
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', createRouter(pool));
   const clientBuild = path.join(__dirname, '..', 'client', 'dist');
