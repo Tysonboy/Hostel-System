@@ -221,9 +221,19 @@ function createRouter(pool) {
       pool.query(`SELECT COUNT(*)::int AS students FROM users WHERE role = 'student'`),
       pool.query('SELECT COUNT(*)::int AS rooms FROM rooms'),
       pool.query(
-        `SELECT COUNT(*) FILTER (WHERE bk.status IS NULL OR bk.status = 'rejected' OR bk.status = 'released')::int AS available_beds,
-                COUNT(*) FILTER (WHERE bk.status = 'approved')::int AS occupied_beds
-         FROM beds b LEFT JOIN bookings bk ON bk.bed_id = b.id AND bk.status IN ('pending', 'approved')`,
+        `SELECT COUNT(*) FILTER (
+                  WHERE NOT EXISTS (
+                    SELECT 1 FROM bookings bk
+                    WHERE bk.bed_id = b.id AND bk.status IN ('pending', 'approved')
+                  )
+                )::int AS available_beds,
+                COUNT(*) FILTER (
+                  WHERE EXISTS (
+                    SELECT 1 FROM bookings bk
+                    WHERE bk.bed_id = b.id AND bk.status = 'approved'
+                  )
+                )::int AS occupied_beds
+         FROM beds b`,
       ),
       pool.query(`SELECT COUNT(*)::int AS pending_bookings FROM bookings WHERE status = 'pending'`),
       pool.query(`SELECT COUNT(*)::int AS open_maintenance FROM maintenance_requests WHERE status != 'Resolved'`),
